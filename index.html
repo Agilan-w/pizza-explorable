@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One big pizza or two small ones?</title>
+<style>
+  :root { --bg: #eef2ff; --ink: #1e1b4b; --muted: #475569; --card: #fff; --edge: #c7d2fe; --ring: #4f46e5; }
+  * { box-sizing: border-box; }
+  body { font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 0 auto; padding: 2.5rem 1rem 3rem; color: var(--ink); background: var(--bg); line-height: 1.5; font-size: 1.0625rem; }
+  h1 { font-size: clamp(1.75rem, 5vw, 2.5rem); line-height: 1.15; font-weight: 800; margin: 0 0 .5rem; text-wrap: balance; }
+  .lede { color: var(--muted); margin: 0 0 1.5rem; max-width: 60ch; }
+  .clay { background: var(--card); border: 3px solid var(--edge); border-radius: 24px; padding: 1.25rem 1.5rem; margin-bottom: 1.25rem;
+          box-shadow: 0 10px 24px rgba(79, 70, 229, .12), inset 0 -4px 0 rgba(79, 70, 229, .06); }
+  label { display: block; font-weight: 700; }
+  #sizeLabel, #area { font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; height: 44px; margin: .5rem 0 0; accent-color: #c8742c; cursor: pointer; }
+  input[type=range]:focus-visible { outline: 3px solid var(--ring); outline-offset: 4px; border-radius: 8px; }
+  .clay p { margin: 0; }
+  .row { display: flex; align-items: center; justify-content: space-around; gap: 1.5rem; flex-wrap: wrap; min-height: 240px; }
+  figure { margin: 0; text-align: center; }
+  figcaption { color: var(--muted); margin-top: .5rem; }
+  .pizza { display: inline-block; background: #f6c945; border: 8px solid #c8742c; border-radius: 50%; }
+  #bigPizza { width: 100px; height: 100px; transition: width .12s ease-out, height .12s ease-out; }
+  .small { width: 100px; height: 100px; }
+  .bar { height: 30px; background: #c8742c; border-radius: 15px; transition: width .12s ease-out; }
+  .bars p { margin: .75rem 0 .25rem; }
+  #verdict { font-size: 1.75rem; }
+  #verdict { text-align: center; margin: 1.5rem 0 0; }
+  @media (max-width: 480px) { body { padding: 1.5rem .5rem 2rem; } .clay { padding: 1rem; } }
+  @media (prefers-reduced-motion: reduce) { #bigPizza, .bar { transition: none; } }
+</style>
+</head>
+<body>
+  <h1>Is one 16-inch pizza larger than two 10-inch pizzas?</h1>
+  <p class="lede">Drag the slider to change the size of the single pizza and compare its area with two 10-inch pizzas.</p>
+
+  <div class="clay">
+    <label for="size">Single pizza diameter: <span id="sizeLabel">10</span> inches</label>
+    <input type="range" id="size" min="6" max="20" step="0.1" value="10">
+    <p>Area: <span id="area">79</span> square inches</p>
+  </div>
+
+  <div class="clay row">
+    <figure><div class="pizza" id="bigPizza"></div><figcaption>One pizza</figcaption></figure>
+    <figure><div class="pizza small"></div><div class="pizza small"></div><figcaption>Two 10-inch pizzas: 157 square inches</figcaption></figure>
+  </div>
+
+  <div class="clay bars">
+    <p>One pizza</p>
+    <div class="bar" id="oneBar"></div>
+    <p>Two 10-inch pizzas</p>
+    <div class="bar" style="width: 157px"></div>
+  </div>
+
+  <h2 id="verdict" aria-live="polite"></h2>
+
+<script>
+  const slider = document.getElementById('size');
+  const twoArea = 2 * Math.PI * 5 * 5;
+
+  function update() {
+    const radius = slider.value / 2;
+    const oneArea = Math.PI * radius * radius;
+    document.getElementById('sizeLabel').textContent = slider.value;
+    document.getElementById('area').textContent = Math.round(oneArea);
+    const big = document.getElementById('bigPizza');
+    big.style.width = big.style.height = slider.value * 10 + 'px';
+    document.getElementById('oneBar').style.width = oneArea + 'px';
+    document.getElementById('verdict').textContent = oneArea > twoArea ? 'One pizza wins!' : 'Two pizzas win!';
+  }
+
+  slider.addEventListener('input', update);
+  update();
+</script>
+</body>
+</html>
